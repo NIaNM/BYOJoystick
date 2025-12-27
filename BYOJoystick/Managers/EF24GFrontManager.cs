@@ -49,7 +49,7 @@ namespace BYOJoystick.Managers
             FlightButton("Sweep Auto On", "Sweep", ByType<AeroGeometryLever, CSweep>, CSweep.AutoOn);
             FlightButton("Sweep Auto Off", "Sweep", ByType<AeroGeometryLever, CSweep>, CSweep.AutoOff);
 
-            FlightAxis("Brakes/Airbrakes Axis", "Throttle", ByManifest<VRThrottle, CThrottle>, CThrottle.Trigger);
+            FlightAxis("Brakes/Airbrakes Axis", "Throttle", ByManifest<VRThrottle, CThrottle>, CThrottle.TriggerAxis);
             FlightButton("Brakes/Airbrakes", "Throttle", ByManifest<VRThrottle, CThrottle>, CThrottle.Trigger);
 
             FlightButton("Flaps Cycle", "Flaps (Front)", ByManifest<VRLever, CLever>, CLever.Cycle, i: 19);

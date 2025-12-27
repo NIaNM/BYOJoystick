@@ -232,6 +232,15 @@ namespace BYOJoystick.Controls
             }
 
             c.Throttle.OnTriggerAxis?.Invoke(binding.GetAsBool() ? 1f : 0f);
+            c.Throttle.triggerDeadZone = 0.05f;
+
+        }
+
+        public static void TriggerAxis(CThrottle c, Binding binding, int state)
+        {
+            var joystickAxis = (JoystickBinding)binding;
+            c.Throttle.OnTriggerAxis?.Invoke(joystickAxis.GetAsFloat());
+            c.Throttle.triggerDeadZone = joystickAxis.Deadzone;
         }
 
         public static void ThumbstickButton(CThrottle c, Binding binding, int state)

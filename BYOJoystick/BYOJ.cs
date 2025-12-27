@@ -38,6 +38,8 @@ namespace BYOJoystick
 
         private static ABObjectToggler _spSeatSwitcher;
 
+        private static bool vehicleLookupFailed = false;
+
         private static readonly Func<List<ScreenFader>> GetScreenFaders = CompiledExpressions.CreateStaticFieldGetter<ScreenFader, List<ScreenFader>>("instances");
 
         private class InputEvent
@@ -65,6 +67,11 @@ namespace BYOJoystick
             AddManager(new T55RearManager());
             AddManager(new EF24GFrontManager());
             AddManager(new EF24GRearManager());
+            AddManager(new A10DManager());
+            AddManager(new F16Manager());
+            AddManager(new AH6RightManager());
+            AddManager(new AH6LeftManager());
+            AddManager(new SU47MManager());
 
             ConfigManager.Initialise(Managers);
             BYOJUI.Initialise();
@@ -80,7 +87,10 @@ namespace BYOJoystick
         public static Manager GetManager(string shortName)
         {
             if (!ManagerLookup.TryGetValue(shortName, out var manager))
+            {
+                vehicleLookupFailed = true;
                 throw new InvalidOperationException($"Manager with short name {shortName} not found");
+            }
             return manager;
         }
 
@@ -183,7 +193,6 @@ namespace BYOJoystick
                 var screenFaders = GetScreenFaders();
                 if (screenFaders == null || screenFaders.Count < 2)
                     return;
-                
                 if (screenFaders[1].canvasObject.activeSelf)
                 {
                     if (ActiveManager != null)
@@ -205,6 +214,8 @@ namespace BYOJoystick
 
         private static void SelectManagerMultiPlayer()
         {
+            if (vehicleLookupFailed)
+                return;
             Plugin.Log("Selecting manager");
             var playerVehicleMaster = FlightSceneManager.instance?.playerVehicleMaster;
             if (playerVehicleMaster == null)
@@ -232,6 +243,8 @@ namespace BYOJoystick
 
         private static void SelectManagerSinglePlayer()
         {
+            if (vehicleLookupFailed)
+                return;
             Plugin.Log("Selecting manager");
             var playerVehicleMaster = FlightSceneManager.instance?.playerVehicleMaster;
             if (playerVehicleMaster == null)
@@ -245,7 +258,16 @@ namespace BYOJoystick
             if (vehicle == null)
                 return;
 
-            var pilotSwitcher = FindObjectOfType<AH94PilotSwitcher>();
+            AH94PilotSwitcher pilotSwitcher = null;
+            var pilotSwitcherTransform = vehicle.transform.Find("PilotModels/SPPilotSwitcher");
+            if (pilotSwitcherTransform != null)
+            {
+                pilotSwitcher = pilotSwitcherTransform.GetComponent<AH94PilotSwitcher>();
+            }
+            if (pilotSwitcher == null)
+            {
+                pilotSwitcher = FindObjectOfType<AH94PilotSwitcher>();
+            }
             if (pilotSwitcher == null)
             {
                 string shortName = GetShortName(playerVehicle.vehicleName);
@@ -261,8 +283,8 @@ namespace BYOJoystick
 
         private static string GetShortName(string vehicleName, bool isSeatA = true)
         {
-            // A is the front seat, B is the rear seat, except for the AH-94 where it's the opposite
-            return vehicleName switch
+            // A is the front seat, B is the rear seat, except for the AH-94 where it's the opposite. For AH-6 A is the right seat, B is the left seat
+            var shortName = vehicleName switch
             {
                 "AV-42C"  => "AV42C",
                 "F/A-26B" => "FA26B",
@@ -270,8 +292,17 @@ namespace BYOJoystick
                 "AH-94"   => isSeatA ? "AH94Rear" : "AH94Front",
                 "T-55"    => isSeatA ? "T55Front" : "T55Rear",
                 "EF-24G"  => isSeatA ? "EF24GFront" : "EF24GRear",
-                _         => throw new InvalidOperationException($"Vehicle {vehicleName} not supported")
+                "AH-6 Little Bird" => isSeatA ? "AH6Rear" : "AH6Front",
+                "A-10D"   => "A10D",
+                "F-16"    => "F16",
+                "SU-47M"  => "SU47M",
+                _         => null
             };
+            if (shortName == null) {
+                vehicleLookupFailed = true;
+                throw new InvalidOperationException($"Vehicle {vehicleName} not supported");
+            }
+            return shortName;
         }
 
         public static void ReloadActiveManager()
@@ -297,6 +328,7 @@ namespace BYOJoystick
             ActiveJoysticks.Clear();
             ActiveJoysticksList.Clear();
             ActiveKeyboardBindings.Clear();
+            vehicleLookupFailed = false;
             Plugin.Log("Active manager cleared.");
         }
 

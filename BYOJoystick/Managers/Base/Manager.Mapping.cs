@@ -128,6 +128,8 @@ namespace BYOJoystick.Managers.Base
             if (TryGetExistingControl<U>(name, out var existingControl))
                 return existingControl;
 
+            Plugin.Log($"Mapping control {name}");
+
             T component;
             if (typeof(T) == typeof(VRButton))
                 component = GetManifestControl(name, idx, nullable, VehicleControlManifest.buttons) as T;
@@ -377,6 +379,7 @@ namespace BYOJoystick.Managers.Base
             var centerStick     = centerStickRootPath != null ? FindComponent<VRJoystick>(centerStickRoot) : null;
             var control         = new CJoystick(Vehicle, sideStick, centerStick, IsMulticrew, true);
             Controls.Add(name, control);
+            Plugin.Log($"Initialized sidestick: {sideStick?.name} and centerStick: {centerStick?.name}");
             return control;
         }
 
